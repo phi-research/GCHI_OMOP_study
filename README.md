@@ -334,4 +334,53 @@ have finished. Afterwards, steps 03 and 05 must be rerun before steps 04, 06 or 
 - Harduar Morano L, Watkins S. Evaluation of diagnostic codes in morbidity and mortality data
   sources for heat-related illness surveillance. *Public Health Rep.* 2017;132(3):326–335.
   [doi:10.1177/0033354917699826](https://doi.org/10.1177/0033354917699826)
-- [OMOP Common Data Model](https://ohdsi.github.io/CommonDataModel/)
+
+## Learning resources
+
+If you are new to the OMOP CDM or to the R tools used here, work through these roughly in order.
+
+**1. The OMOP CDM and OHDSI**
+
+- [The Book of OHDSI](https://ohdsi.github.io/TheBookOfOhdsi/): start with the chapters
+  *The Common Data Model* and *Standardized Vocabularies*, then *Defining Cohorts* and
+  *Characterization*.
+- [EHDEN Academy](https://academy.ehden.eu/): online courses on the OMOP CDM and the OHDSI tools.
+- [OMOP CDM documentation](https://ohdsi.github.io/CommonDataModel/): every table and field, for
+  reference.
+
+**2. Concepts and code lists**
+
+- [ATHENA](https://athena.ohdsi.org/): search the OMOP vocabularies, for example to look up a
+  concept ID from `1c_codelists.csv` and see its descendants and mappings.
+
+**3. R with databases and the OMOP CDM**
+
+- [R for Data Science (2e)](https://r4ds.hadley.nz/): R and dplyr basics, if you are new to R.
+- [Tidy R programming with the OMOP Common Data Model](https://ohdsi.github.io/Tidy-R-programming-with-OMOP/)
+  (Burn & Català, 2025): how to work with an OMOP CDM database from R, from creating a CDM
+  reference to building and working with cohorts. It uses the same family of packages as this study.
+- The package websites, each with worked guides (vignettes):
+
+  | Package | Used in steps |
+  |---|---|
+  | [CDMConnector](https://darwin-eu.github.io/CDMConnector/) | All (connection to the CDM) |
+  | [omopgenerics](https://darwin-eu.github.io/omopgenerics/) | All (results format, small-count suppression) |
+  | [CodelistGenerator](https://darwin-eu.github.io/CodelistGenerator/) | 01, 02, 10, 11 |
+  | [CohortConstructor](https://ohdsi.github.io/CohortConstructor/) | 03, 11 |
+  | [CohortCharacteristics](https://darwin-eu.github.io/CohortCharacteristics/) | 03, 04, 05, 11 |
+  | [PatientProfiles](https://darwin-eu.github.io/PatientProfiles/) | Used by the packages above (age, sex, prior observation) |
+  | [IncidencePrevalence](https://darwin-eu.github.io/IncidencePrevalence/) | 05, 06, 07 |
+
+**4. Practise without real data**
+
+- CDMConnector can download small synthetic OMOP CDM databases (Eunomia) to practise on. See
+  [`eunomiaDir()`](https://darwin-eu.github.io/CDMConnector/reference/eunomiaDir.html) and
+  [`exampleDatasets()`](https://darwin-eu.github.io/CDMConnector/reference/exampleDatasets.html).
+
+**5. Getting help**
+
+- [OHDSI Forums](https://forums.ohdsi.org/): questions and answers from the OHDSI community,
+  including vocabulary and CDM questions.
+- [DARWIN EU](https://www.darwin-eu.org/): the European Medicines Agency's data network, behind
+  most of the R packages used here.
+- [CPRD](https://www.cprd.com/): the UK data source the study was developed on.
