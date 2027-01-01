@@ -1,8 +1,13 @@
-# GCHI OMOP study: heat-related illness in CPRD GOLD
+# GCHI OMOP study: heat-related illness
 
-R scripts that estimate the **incidence and prevalence of heat-related illness (HRI)** in
-CPRD GOLD primary-care data mapped to the **OMOP Common Data Model**, by age group, sex and
-region. They also check whether the data can support the outcomes in the study protocol.
+R scripts that estimate the **incidence and prevalence of heat-related illness (HRI)** in a
+database in the **OMOP Common Data Model** (CDM) format, by age group, sex and region. They also
+check whether the database can support the outcomes in the study protocol.
+
+The study was developed on CPRD GOLD (UK primary care) and has been run there successfully
+(see [Where it has been run](#where-it-has-been-run)). It does not need CPRD data: it runs on any
+OMOP CDM database. You change a few settings to point it at your database
+(see [Setup](#setup)) and leave the study-design settings as they are.
 
 The analysis uses the DARWIN EU / OHDSI R packages, one step per script. Each step saves what
 the next one needs, so you can run a step, check its output and run the next one later, even
@@ -10,27 +15,35 @@ in a new R session or on another day.
 
 > [!IMPORTANT]
 > This repository contains code and code lists only, with **no patient data**. The scripts run
-> against a database you already have access to. Every output is aggregate, and counts from
-> 1 to 9 are hidden.
+> against your own database, inside your own environment. Every output is aggregate, and counts
+> from 1 to 9 are hidden.
 
 ## Study at a glance
 
 | | |
 |---|---|
-| **Data source** | CPRD GOLD, OMOP CDM release `cdm_gold_202606` (full extract, about 17.8 million people) |
-| **Study period** | 1 January 2010 to 30 June 2026 |
-| **Outcome** | Heat-related illness: ICD-10 codes T67, X30 and W92 ([Harduar Morano & Watkins, 2017](https://doi.org/10.1177/0033354917699826)) and the SNOMED concepts they map to, which also find GP-recorded (Read-coded) cases |
+| **Data** | Any OMOP CDM database with the standard OHDSI vocabularies |
+| **Study period** | 1 January 2010 to 30 June 2026, or to the end of your data if that is earlier |
+| **Outcome** | Heat-related illness: ICD-10 codes T67, X30 and W92 ([Harduar Morano & Watkins, 2017](https://doi.org/10.1177/0033354917699826)) and the SNOMED concepts they map to. Through the SNOMED list, cases are found whatever coding system they were recorded in (e.g. Read codes in UK primary care), not only ICD-10. |
 | **Measures** | Incidence per 100,000 person-years and period prevalence, yearly and monthly |
-| **Strata** | Age group (0–17, 18–64, 65–74, 75+), sex, region of the GP practice |
-| **Denominator** | People with known sex and year of birth and 365 days of prior registration |
+| **Strata** | Age group (0–17, 18–64, 65–74, 75+), sex, and region where the database records one |
+| **Denominator** | People with known sex and year of birth and 365 days of prior observation |
 | **Episodes** | Overlapping records are merged into one episode. After an episode, a person is not at risk again for 30 days. |
 | **Feasibility** | Record and people counts for the protocol outcomes (tables B.1–B.8, B.9) and negative controls (C.1) |
 
-Step 03 builds three HRI cohorts:
+Step 03 builds up to three HRI cohorts:
 
-- **`hri_snomed`** (main cohort): SNOMED code list with descendants, records in any setting (GP or hospital).
-- **`hri_icd10`**: ICD-10-coded hospital records. Only built if linked HES data exist.
-- **`hri_std`** (narrow cohort): the SNOMED concepts mapped from ICD-10, without descendants. Turn it off with `INCLUDE_MAPPED_COHORT`.
+- **`hri_snomed`** (main cohort): SNOMED code list with descendants, records in any setting.
+- **`hri_icd10`**: records whose source code is ICD-10 or ICD-10-CM, typically hospital data. If your database has none, this cohort is left out automatically.
+- **`hri_std`** (narrow cohort): the SNOMED concepts mapped from ICD-10, without descendants.
+
+## Where it has been run
+
+| Database | Database system | Status |
+|---|---|---|
+| CPRD GOLD (UK primary care), OMOP CDM release `cdm_gold_202606`, full extract (about 17.8 million people) | PostgreSQL | Run successfully |
+
+The defaults in `00_setup.R` are the settings used for this run.
 
 ## Repository contents
 
@@ -45,7 +58,7 @@ Step 03 builds three HRI cohorts:
 06_incidence.R               Incidence rates
 07_prevalence.R              Period prevalence
 08_combine_results.R         Combine all results and zip them for output checking
-09_cleanup.R                 Delete the tables kept in the database
+09_cleanup.R                 Delete the tables the study created in your database
 10_feasibility_codelists.R   Code lists for the protocol outcomes
 11_feasibility_counts.R      Counts for the protocol outcomes
 run_all_steps.R              Run every step in one go (e.g. as an overnight Background Job)
@@ -55,10 +68,13 @@ HRI_complete_codelist.csv    Extra HRI code list (ICD-10 codes with OMOP concept
 ## Requirements
 
 - **R** and **RStudio**. RStudio provides the login pop-ups and Background Jobs.
-- **Database access:** read access to the CDM schema, including the vocabulary tables, and
-  permission to create tables in a write schema (`results` by default).
-- **Database system:** PostgreSQL by default. For another system, see
-  [Other database systems](#other-database-systems).
+- **An OMOP CDM database** with:
+  - the standard OHDSI vocabulary tables (`concept`, `concept_relationship`, `concept_ancestor`,
+    `concept_synonym`), including SNOMED and ICD-10 or ICD-10-CM;
+  - read access to the CDM schema, and permission to create tables in a write schema.
+- **Database system:** on PostgreSQL the scripts connect for you. On Redshift, SQL Server,
+  Snowflake, Databricks or DuckDB you open the connection yourself (see
+  [Other database systems](#other-database-systems)).
 - **R packages**, installed by `00_install_packages.R`:
 
   | Package | Min. version | Used for |
@@ -71,7 +87,7 @@ HRI_complete_codelist.csv    Extra HRI code list (ICD-10 codes with OMOP concept
   | [CohortCharacteristics](https://cran.r-project.org/package=CohortCharacteristics) | 1.0.0 | Describing cohorts |
   | [IncidencePrevalence](https://cran.r-project.org/package=IncidencePrevalence) | 1.0.0 | Denominators, incidence and prevalence |
 
-  Also needed: DBI, dplyr, tidyr, clock, rstudioapi and your database driver (RPostgres by default).
+  Also needed: DBI, dplyr, tidyr, clock, rstudioapi and the driver for your database system.
 
 ## Setup
 
@@ -81,16 +97,18 @@ HRI_complete_codelist.csv    Extra HRI code list (ICD-10 codes with OMOP concept
 git clone https://github.com/phi-research/GCHI_OMOP_study.git
 ```
 
-Keep all the files in one folder. `HRI_complete_codelist.csv` must stay next to the scripts.
+You can also download it from GitHub with *Code › Download ZIP*. Keep all the files in one
+folder. `HRI_complete_codelist.csv` must stay next to the scripts.
 
 **2. Install the packages.** Set `DBMS` at the top of `00_install_packages.R` to one of
 `postgresql`, `redshift`, `sql server`, `snowflake`, `databricks` or `duckdb`, then run it
-once. The script prints a version table at the end; keep it in case you are asked for package
-versions with your results. Installing from source on a Linux server can take 20 to 60 minutes.
+once. The script prints a version table at the end; keep it in case the study team asks for
+your package versions. Installing from source on a Linux server can take 20 to 60 minutes.
 If the server has no internet access, ask your IT team to install the packages it lists.
 
-**3. Add your database login** to your private `~/.Renviron` file (open it with
-`file.edit("~/.Renviron")`), then restart R:
+**3. Add your database login** (PostgreSQL only; on other systems see
+[Other database systems](#other-database-systems)). Put these lines in your private
+`~/.Renviron` file (open it with `file.edit("~/.Renviron")`), then restart R:
 
 ```ini
 DB_HOST=<database server>
@@ -101,33 +119,58 @@ DB_PASSWORD=<your password>
 If `DB_USER` or `DB_PASSWORD` is missing, RStudio asks for it in a pop-up box. Do not put
 credentials in the scripts.
 
-**4. Check the settings** at the top of `00_setup.R`. Every step reads its settings from there:
+**4. Edit the settings** at the top of `00_setup.R`. Every step reads its settings from there.
+The defaults are those of the CPRD GOLD database the study was developed on.
 
-| Setting | Default | Meaning |
+*Change these to match your database:*
+
+| Setting | Default (CPRD GOLD) | Set it to |
 |---|---|---|
-| `DB_NAME` | `cdm_gold_202606` | CPRD GOLD OMOP database |
-| `CDM_SCHEMA` | `public` | Full extract (`public_100k` is a 100k-person sample, useful for a test run) |
-| `WRITE_SCHEMA` | `results` | Schema where the intermediate tables are created |
-| `WRITE_PREFIX` | `gchi_full_` | Prefix of every table the study creates (step 09 deletes them) |
-| `STUDY_START`, `STUDY_END` | 2010-01-01, 2026-06-30 | Study period |
+| `DB_NAME` | `cdm_gold_202606` | Your database name (PostgreSQL connection only) |
+| `DB_PORT` | `5432` | Your database port (PostgreSQL connection only) |
+| `CDM_SCHEMA` | `public` | The schema that holds your OMOP CDM and vocabulary tables |
+| `WRITE_SCHEMA` | `results` | A schema where you can create tables |
+| `CDM_NAME` | `cdm_gold_202606` | A short name for your database. It labels every result and names the combined results file, so the study team can tell each partner's results apart. |
+| `STUDY_END` | `2026-06-30` | The last date of your data, if that is earlier |
+| `REGION_SOURCE`, `REGION_FIELD` | `care_site`, `location_source_value` | Where your database records region (see below) |
+
+*Keep these as they are* unless the study team asks you to change them. They define the study,
+so they should be the same in every database:
+
+| Setting | Value | Meaning |
+|---|---|---|
+| `STUDY_START` | `2010-01-01` | Start of the study period |
 | `MIN_CELL_COUNT` | `10` | Counts below this (1–9) are hidden in every output |
-| `PRIOR_OBSERVATION_DAYS` | `365` | Days of prior registration needed to enter the denominator |
+| `PRIOR_OBSERVATION_DAYS` | `365` | Days of prior observation needed to enter the denominator |
 | `OUTCOME_WASHOUT_DAYS` | `30` | Days after an episode before a new one counts |
 | `AGE_GROUPS` | 0–17, 18–64, 65–74, 75+ | Age strata |
-| `REGION_SOURCE`, `REGION_FIELD` | `care_site`, `location_source_value` | Where the region is read from (the GP practice's location) |
+| `INCLUDE_MAPPED_COHORT` | `TRUE` | Also build the narrow `hri_std` cohort |
+| `WRITE_PREFIX` | `gchi_full_` | Prefix of every table the study creates. Change it only if it clashes with tables you already have. |
+
+**Region.** By default step 03 reads each person's region from the location of their care site
+(`care_site` → `location`). In CPRD GOLD, that is the region of the GP practice. If your
+database records region somewhere else, set both `REGION_SOURCE` and `REGION_FIELD` to `"auto"`.
+Step 03 then tries the person's location and the care site's location, in the fields
+`location_source_value`, `state`, `county` and `city`. A field is used only if it has 2 to 30
+different values (`MAX_REGIONS`), so towns or postcodes are not mistaken for regions. If no
+field qualifies, every step still runs and the results are not split by region.
 
 **5. Set the working directory** to the project folder: in RStudio choose
 *Session › Set Working Directory › To Source File Location*, or open the folder as a project.
 
 ### Other database systems
 
-`00_setup.R` opens a PostgreSQL connection. On another system, open your own DBI connection
-called `con` before running a step. The step uses your connection instead:
+`00_setup.R` opens a PostgreSQL connection from the login in your `~/.Renviron`. On any other
+database system, or to connect to PostgreSQL another way, open your own DBI connection called
+`con` before you run a step. Every step then uses your connection:
 
 ```r
-con <- DBI::dbConnect(odbc::odbc(), ...)   # your own connection
+con <- DBI::dbConnect(odbc::odbc(), ...)   # your own connection, named con
 source("01_codelists.R")
 ```
+
+A Background Job starts a fresh R session that does not have your connection. If you run
+`run_all_steps.R` as a Background Job, put your `con <- ...` line at the top of that file.
 
 ## Running the study
 
@@ -167,14 +210,16 @@ flowchart LR
 | 05 | `05_denominator.R` | IncidencePrevalence | 03 (region only) | Denominator table (kept in the database), `4a_denominator_characteristics.csv`, `4g_denominator_counts.csv` |
 | 06 | `06_incidence.R` | IncidencePrevalence | 03, 05 | `4b_incidence_yearly.csv`, `4c_incidence_monthly.csv`, `4f_denominator_attrition.csv` |
 | 07 | `07_prevalence.R` | IncidencePrevalence | 03, 05 | `4d_prevalence_yearly.csv`, `4e_prevalence_monthly.csv` |
-| 08 | `08_combine_results.R` | omopgenerics | Any of the steps above | `results_cdm_gold_202606_all.csv`, plus `gchi_full_outputs.zip` |
+| 08 | `08_combine_results.R` | omopgenerics | Any of the steps above | `results_<CDM_NAME>_all.csv`, plus `gchi_full_outputs.zip` |
 | 09 | `09_cleanup.R` | CDMConnector | None | Deletes the tables kept in the database (see [Cleaning up](#cleaning-up)) |
 | 10 | `10_feasibility_codelists.R` | CodelistGenerator | None | `10a_feasibility_icd10_codes.csv`, `10b_feasibility_snomed_codes.csv`, `10c_feasibility_codelist_summary.csv`, `feasibility_codelists.rds` |
 | 11 | `11_feasibility_counts.R` | CodelistGenerator, CohortConstructor, CohortCharacteristics | 10 | `11a`–`11e` counts, and **`11f_feasibility_summary.csv`**, the feasibility table |
 
-**Run times on the full extract.** Steps 01 and 10 read only the vocabulary tables, so they take
-minutes. Step 02 can take an hour or more. Step 05 builds the denominator from the whole
-population. Step 11 takes hours because it reads every condition record. `step_times.csv` records how long each step took.
+**Run times** depend on the size of your database. On CPRD GOLD (about 17.8 million people),
+steps 01 and 10 took minutes because they read only the vocabulary tables. Step 02 took an hour
+or more, and step 11 took hours because it reads every condition record. Step 05 builds the
+denominator from the whole population, so it is also slow on a large database.
+`step_times.csv` records how long each step took.
 
 ### All steps in one go
 
@@ -188,11 +233,12 @@ an **RStudio Background Job**, with the working directory set to this folder.
 ## Code lists
 
 The HRI definitions are in **SECTION 1 of `01_codelists.R`**: ICD-10 codes, SNOMED search words
-and exclusion words. If you edit them, rerun from step 01. Step 01 reads only the OMOP vocabulary,
-no patient data, and builds the lists in these stages:
+and exclusion words. They are part of the study design, so do not change them unless the study
+team asks you to. Step 01 reads only the OMOP vocabulary tables, no patient data, and builds
+the lists in these stages:
 
-1. **ICD-10:** every code starting with T67, X30 or W92, grouped as in Harduar Morano & Watkins
-   (2017), Table 2.
+1. **ICD-10:** every ICD-10 or ICD-10-CM code starting with T67, X30 or W92, grouped as in
+   Harduar Morano & Watkins (2017), Table 2.
 2. **ICD-10 → SNOMED:** the standard SNOMED concepts each ICD-10 code maps to. This is the narrow list.
 3. **SNOMED by name:** concepts whose names or synonyms match the search words, plus their
    descendants.
@@ -202,7 +248,12 @@ no patient data, and builds the lists in these stages:
 5. **Exclusions:** concepts whose names contain an exclusion word (heat rash, sunburn, …) are
    removed. This gives the main list.
 
-`1c_read_codes.csv` lists the GP Read codes behind every SNOMED concept, for clinical review.
+`1c_read_codes.csv` lists the source codes in your vocabulary (e.g. Read, ICD-10, ICD-10-CM)
+that map to each SNOMED concept, for clinical review.
+
+Because the lists are built from your own vocabulary tables, they can differ slightly between
+databases with different vocabulary versions. The code-list files (`1a`–`1c`, `10a`–`10c`) are
+included in the results so that the study team can compare them.
 
 ## Outputs
 
@@ -212,7 +263,7 @@ All outputs are written to `gchi_full_outputs/`, which is created automatically:
 |---|---|
 | `1a_…csv` to `11f_…csv` | Readable result tables |
 | `omop_format/` | The same results in the standard OMOP summarised-result format |
-| `results_cdm_gold_202606_all.csv` | Every OMOP-format result in one file (step 08) |
+| `results_<CDM_NAME>_all.csv` | Every OMOP-format result in one file (step 08) |
 | `step_times.csv` | Start time and duration of each step |
 | `*.rds`, `cohorts_built.txt` | Files that pass information between steps (no patient data) |
 
@@ -223,8 +274,17 @@ In the incidence and prevalence files (`4b` to `4e`), each row holds the denomin
 person-years), the numerator (outcome count) and the rate.
 
 **Disclosure control:** counts from 1 to 9 are hidden in every output (`MIN_CELL_COUNT`), and
-nothing patient-level is written. Follow your organisation's output-checking process before any
-results leave the secure environment, and do not commit outputs to this repository.
+nothing patient-level is written. Do not commit outputs to this repository.
+
+## Sending results to the study team
+
+1. Make sure step 08 has run (`run_all_steps.R` runs it last). It writes `gchi_full_outputs.zip`
+   next to the `gchi_full_outputs/` folder.
+2. Check the zip under your organisation's output-checking rules before it leaves your
+   environment. Counts from 1 to 9 are already hidden, and nothing patient-level is in it.
+3. Send the zip to the study team, with the package version table from
+   `00_install_packages.R` if they ask for it.
+4. When you have finished, run `09_cleanup.R` to delete the study's tables from your database.
 
 ## Feasibility of the protocol outcomes (steps 10 and 11)
 
@@ -233,18 +293,18 @@ Steps 10 and 11 do not depend on steps 01 to 07. The outcome definitions are in
 outcome, tier, ICD-10 codes and the protocol's OMOP concept ID. Step 10 builds two lists for
 each outcome:
 
-- **ICD-10 codes**, which find hospital records (linked HES).
+- **ICD-10 codes**, which find records coded in ICD-10 or ICD-10-CM, usually hospital data.
 - **The SNOMED concepts those codes map to, plus their descendants**, which find records in any
-  setting, including GP records in CPRD GOLD.
+  setting and any coding system mapped to SNOMED (e.g. Read codes in UK primary care).
 
 The protocol's concept ID is checked, not added. Step 10 reports its name, whether the SNOMED
 list contains it and how many of its descendants the list is missing. For outcomes marked
 `[TO CONFIRM]`, it suggests concept IDs.
 
 Step 11 counts records, people and episodes for each outcome, overall, by year and by month. It
-also counts visits, ICU stays and deaths by year (`11e`, table B.9). **`11f_feasibility_summary.csv`**
-is the one-page answer, with one row per outcome, rated *no codes*, *fewer than 10*, *10–99*,
-*100–999* or *1,000+ people*.
+also counts visits, ICU stays and deaths by year (`11e`, table B.9), using the standard OMOP
+visit concepts. **`11f_feasibility_summary.csv`** is the one-page answer, with one row per outcome,
+rated *no codes*, *fewer than 10*, *10–99*, *100–999* or *1,000+ people*.
 
 ## Rerunning and troubleshooting
 
@@ -254,6 +314,13 @@ is the one-page answer, with one row per outcome, rated *no codes*, *fewer than 
   has not run yet, or `09_cleanup.R` has deleted its tables.
 - **`Install these packages first`:** run `00_install_packages.R`.
 - **`Put DB_HOST=<server> in your ~/.Renviron file`:** add your login (Setup, step 3) and restart R.
+  On a system other than PostgreSQL, open your own connection `con` first.
+- **`No ICD-10-coded records (no linked HES data): hri_icd10 is left out`:** this is expected if
+  your database does not use ICD-10 or ICD-10-CM as a source vocabulary. The other cohorts still run.
+- **`No usable region field: results will not be split by region`:** see **Region** in
+  [Setup](#setup). The study still runs without it.
+- **Step 01 finds no ICD-10 codes:** check that the ICD10 or ICD10CM vocabulary is loaded in your
+  vocabulary tables.
 - **Changed code lists:** rerun from step 01, then steps 03 onward (or step 11 after changing step 10).
 
 ## Cleaning up
