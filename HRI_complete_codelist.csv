@@ -1,0 +1,82 @@
+code,description,OMOP,SNOMED CT,description_OMOP/SNOMED CT
+T67,Effects of heat and light,4054165,242534002,"	
+Exposure to heat and light"
+T670,Heatstroke and sunstroke,4054165,242534002,"	
+Exposure to heat and light"
+T6701,Heatstroke and sunstroke,4054165,242534002,"	
+Exposure to heat and light"
+T6701XA,"Heatstroke and sunstroke, initial encounter","434541, 4054165","
+111735006; 242534002","Effects of heat; 	
+Exposure to heat and light"
+T6701XD,"Heatstroke and sunstroke, subsequent encounter","434541, 4054165","
+111735006; 242534002","Effects of heat; 	
+Exposure to heat and light"
+T6701XS,"Heatstroke and sunstroke, sequela",435119,"
+14817008","	
+Late effect of injury"
+T6702,Exertional heatstroke,42536884,735907005,Exertional heat stroke
+T6702XA,"Exertional heatstroke, initial encounter",42536884,735907005,Exertional heat stroke
+T6702XD,"Exertional heatstroke, subsequent encounter",42536884,735907005,Exertional heat stroke
+T6702XS,"Exertional heatstroke, sequela",435119,"
+14817008","	
+Late effect of injury"
+T6709,Other heatstroke and sunstroke,4181404,52072009,Heat stroke
+T6709XA,"Other heatstroke and sunstroke, initial encounter",4181404,52072009,Heat stroke
+T6709XD,"Other heatstroke and sunstroke, subsequent encounter",4181404,52072009,Heat stroke
+T6709XS,"Other heatstroke and sunstroke, sequela",435119,"
+14817008","	
+Late effect of injury"
+T671,Heat syncope,140586,89797005,Heat syncope
+T671XXA,"Heat syncope, initial encounter",140586,89797005,Heat syncope
+T671XXD,"Heat syncope, subsequent encounter",140586,89797005,Heat syncope
+T671XXS,"Heat syncope, sequela",435119,"
+14817008","	
+Late effect of injury"
+T672,Heat cramp,78633,87108006,Heat cramp
+T672XXA,"Heat cramp, initial encounter",78633,87108006,Heat cramp
+T672XXD,"Heat cramp, subsequent encounter",78633,87108006,Heat cramp
+T672XXS,"Heat cramp, sequela",435119,"
+14817008","	
+Late effect of injury"
+T673,"Heat exhaustion, anhydrotic",42536393,735190001,Heat exhaustion co-occurrent and due to anhidrosis
+T673XXA,"Heat exhaustion, anhydrotic, initial encounter",42536393,735190001,Heat exhaustion co-occurrent and due to anhidrosis
+T673XXD,"Heat exhaustion, anhydrotic, subsequent encounter",42536393,735190001,Heat exhaustion co-occurrent and due to anhidrosis
+T673XXS,"Heat exhaustion, anhydrotic, sequela",435119,"
+14817008","	
+Late effect of injury"
+T674,Heat exhaustion due to salt depletion,435702,76149006,Heat exhaustion due to salt depletion
+T674XXA,"Heat exhaustion due to salt depletion, initial encounter",435702,76149006,Heat exhaustion due to salt depletion
+T674XXD,"Heat exhaustion due to salt depletion, subsequent encounter",435702,76149006,Heat exhaustion due to salt depletion
+T674XXS,"Heat exhaustion due to salt depletion, sequela",435119,"
+14817008","	
+Late effect of injury"
+T675,"Heat exhaustion, unspecified",437744,95868006,Heat exhaustion
+T675XXA,"Heat exhaustion, unspecified, initial encounter",437744,95868006,Heat exhaustion
+T675XXD,"Heat exhaustion, unspecified, subsequent encounter",437744,95868006,Heat exhaustion
+T675XXS,"Heat exhaustion, unspecified, sequela",435119,"
+14817008","	
+Late effect of injury"
+T676,"Heat fatigue, transient",442024,12979003,Transient heat fatigue
+T676XXA,"Heat fatigue, transient, initial encounter",442024,12979003,Transient heat fatigue
+T676XXD,"Heat fatigue, transient, subsequent encounter",442024,12979003,Transient heat fatigue
+T676XXS,"Heat fatigue, transient, sequela",435119,"
+14817008","	
+Late effect of injury"
+T677,Heat edema,436010,55017000,Heat edema
+T677XXA,"Heat edema, initial encounter",436010,55017000,Heat edema
+T677XXD,"Heat edema, subsequent encounter",436010,55017000,Heat edema
+T677XXS,"Heat edema, sequela",435119,"
+14817008","	
+Late effect of injury"
+T678,Other effects of heat and light,4054165,242534002,Exposure to heat and light
+T678XXA,"Other effects of heat and light, initial encounter",4054165,242534002,Exposure to heat and light
+T678XXD,"Other effects of heat and light, subsequent encounter",4054165,242534002,Exposure to heat and light
+T678XXS,"Other effects of heat and light, sequela",435119,"
+14817008","	
+Late effect of injury"
+T679,"Effect of heat and light, unspecified",4054165,242534002,Exposure to heat and light
+T679XXA,"Effect of heat and light, unspecified, initial encounter",4054165,242534002,Exposure to heat and light
+T679XXD,"Effect of heat and light, unspecified, subsequent encounter",4054165,242534002,Exposure to heat and light
+T679XXS,"Effect of heat and light, unspecified, sequela",435119,"
+14817008","	
+Late effect of injury"
